@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Interactive dashboard to browse, search, and filter the latest Google Cloud BigQuery release notes. Stay updated on features, issues, and announcements.">
+    <title>BigQuery Release Notes Hub</title>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Custom stylesheet -->
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Panel (Sticky on Desktop) -->
+        <aside class="sidebar">
+            <div class="brand-section">
+                <!-- SVG Logo representing BigQuery / Cloud / Analytics -->
+                <svg class="logo" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2L2 7L12 12L22 7L12 2Z" fill="url(#logo-grad-1)"/>
+                    <path d="M2 17L12 22L22 17" stroke="url(#logo-grad-2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M2 12L12 17L22 12" stroke="url(#logo-grad-2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <defs>
+                        <linearGradient id="logo-grad-1" x1="2" y1="2" x2="22" y2="12" gradientUnits="userSpaceOnUse">
+                            <stop stop-color="#818cf8"/>
+                            <stop offset="1" stop-color="#c084fc"/>
+                        </linearGradient>
+                        <linearGradient id="logo-grad-2" x1="2" y1="12" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+                            <stop stop-color="#6366f1"/>
+                            <stop offset="1" stop-color="#a855f7"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <div class="brand-text">
+                    <h1>BigQuery</h1>
+                    <span class="brand-subtitle">Release Notes Hub</span>
+                </div>
+            </div>
+
+            <!-- Stats Panel -->
+            <div class="stats-section">
+                <h2>Overview & Stats</h2>
+                <div class="stats-grid">
+                    <div class="stat-card" id="stat-total-card">
+                        <span class="stat-label">Total Releases</span>
+                        <span class="stat-value" id="stat-total-val">0</span>
+                    </div>
+                    <div class="stat-card" id="stat-feature-card">
+                        <span class="stat-label">Features</span>
+                        <span class="stat-value" id="stat-feature-val">0</span>
+                    </div>
+                    <div class="stat-card" id="stat-issue-card">
+                        <span class="stat-label">Issues</span>
+                        <span class="stat-value" id="stat-issue-val">0</span>
+                    </div>
+                    <div class="stat-card" id="stat-announcement-card">
+                        <span class="stat-label">Announcements</span>
+                        <span class="stat-value" id="stat-announcement-val">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Control & Filters Panel -->
+            <div class="controls-section">
+                <h2>Search & Filter</h2>
+                <div class="search-box">
+                    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input type="text" id="search-input" placeholder="Search keywords..." autocomplete="off">
+                </div>
+
+                <div class="filter-group">
+                    <span class="filter-title">Update Categories</span>
+                    <div class="filter-pills" id="filter-pills">
+                        <button class="pill active" data-filter="all" id="btn-filter-all">All Updates</button>
+                        <button class="pill" data-filter="Feature" id="btn-filter-feature">Features</button>
+                        <button class="pill" data-filter="Announcement" id="btn-filter-announcement">Announcements</button>
+                        <button class="pill" data-filter="Issue" id="btn-filter-issue">Issues</button>
+                        <button class="pill" data-filter="Deprecation" id="btn-filter-deprecation">Deprecations</button>
+                    </div>
+                </div>
+
+                <!-- Footer details in sidebar -->
+                <div class="sidebar-footer">
+                    <div class="cache-status" id="cache-status-container">
+                        <span class="cache-dot" id="cache-dot"></span>
+                        <span class="cache-text" id="cache-status-text">Checking server...</span>
+                    </div>
+                    <div class="footer-meta">
+                        Source: <a href="https://docs.cloud.google.com/feeds/bigquery-release-notes.xml" target="_blank" rel="noopener noreferrer">GCP Feed Feed ↗</a>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Feed Panel -->
+        <main class="main-content">
+            <header class="top-header">
+                <div class="header-left">
+                    <span class="feed-description">Browse, filter, and track product updates from the Google BigQuery team</span>
+                </div>
+                <div class="header-right">
+                    <!-- Refresh Button with Spinner -->
+                    <button class="refresh-button" id="refresh-button" title="Refetch release notes from GCP feed">
+                        <svg class="refresh-icon" id="refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
+                        </svg>
+                        <span class="btn-text">Refresh Data</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Loading Spinner Container -->
+            <div class="loader-container" id="feed-loader">
+                <div class="spinner"></div>
+                <p>Fetching latest BigQuery releases...</p>
+            </div>
+
+            <!-- Error State Container -->
+            <div class="error-container hidden" id="feed-error">
+                <svg class="error-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="8" x2="12" y2="12"></line>
+                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                </svg>
+                <h3>Failed to load release notes</h3>
+                <p id="error-message">Please check your internet connection and try again.</p>
+                <button class="retry-button" id="retry-button">Retry Connection</button>
+            </div>
+
+            <!-- Empty State Container -->
+            <div class="empty-container hidden" id="feed-empty">
+                <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <h3>No matching release notes</h3>
+                <p>Try refining your search term or selecting a different category filter.</p>
+                <button class="clear-search-button" id="clear-search-button">Reset Filters</button>
+            </div>
+
+            <!-- Feed Feed Content -->
+            <section class="feed-timeline hidden" id="feed-timeline">
+                <!-- Data will be dynamically rendered here via JS -->
+            </section>
+        </main>
+    </div>
+
+    <!-- Details View Drawer / Modal (Slide-in) -->
+    <div class="drawer-overlay hidden" id="details-drawer-overlay">
+        <div class="drawer" id="details-drawer">
+            <button class="drawer-close" id="drawer-close-btn" aria-label="Close panel">&times;</button>
+            <div class="drawer-content" id="drawer-body">
+                <!-- Populated dynamically by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Javascript Script -->
+    <script src="/static/js/main.js"></script>
+</body>
+</html>
